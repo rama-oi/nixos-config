@@ -34,7 +34,6 @@ let
   # ------ Vars :: Themes
 
   username = "iqra";
-
   iqraName = "iqra";
   iqraPort = 80;
 
@@ -69,63 +68,11 @@ let
       bgAlt = "#313244";
       fg = "#cdd6f4";
       muted = "#a6adc8";
-      accent10 = "#cba6f7"; # mauve
-      accent20 = "#b4befe"; # lavender
-      danger = "#f38ba8"; # red
-      warning = "#fab387"; # peach
-      success = "#a6e3a1"; # green
-    };
-
-    melangeDark = {
-      bg = "#161413";
-      bgDark = "#221C18";
-      bgAlt = "#322B24";
-      fg = "#ECE1D7";
-      muted = "#9C9187";
-      accent10 = "#EBC06E";
-      accent20 = "#D49A3A";
-      danger = "#B65C60";
-      warning = "#E49B5D";
-      success = "#8CBBA1";
-    };
-
-    pomboverso = {
-      bg = "#2E2C42";
-      bgDark = "#2C2336";
-      bgAlt = "#342A44";
-      fg = "#ECE3F6";
-      muted = "#B7AFD1";
-      accent10 = "#B78ED7";
-      accent20 = "#E081D8";
-      danger = "#E081D8";
-      warning = "#EC7CA7";
-      success = "#B7AFD1";
-    };
-
-    tokyoNight = {
-      bg = "#1A1B26";
-      bgDark = "#3A524A";
-      bgAlt = "#567468";
-      fg = "#C0CAF5";
-      muted = "#789488";
-      accent10 = "#7AA2F7";
-      accent20 = "#64A0D2";
-      danger = "#F7768E";
-      warning = "#FF9E64";
-      success = "#9ECE6A";
-    };
-
-    dracula = {
-      bg = "#282A36";
-      bgDark = "#363849";
-      bgAlt = "#424450";
-      fg = "#F8F8F2";
-      muted = "#4F5163";
-      accent10 = "#BD93F8";
-      accent20 = "#8BE9FB";
-      danger = "#FF79C6";
-      warning = "#FFB86C";
-      success = "#50FA7B";
+      accent10 = "#cba6f7";
+      accent20 = "#b4befe";
+      danger = "#f38ba8";
+      warning = "#fab387";
+      success = "#a6e3a1";
     };
   };
 
@@ -166,6 +113,7 @@ let
       mousepad
       rama.appGo.tilekeeper
       rama.appRust.favnyr
+      rama.appCpp.luciole
     ];
 
     themes = with pkgs; [
@@ -179,7 +127,12 @@ let
 
       rama.appC.fastfetch
       rama.appCpp.btop
-      rama.appC.tmux
+      # rama.appC.tmux
+    ];
+
+    gparted = with pkgs; [
+      gparted
+      polkit_gnome
     ];
 
     office = with pkgs; [
@@ -202,10 +155,11 @@ let
       curl
       unzip
       zip
+      p7zip
     ];
 
     browsers = with pkgs; [
-      brave
+      brave-origin
       firefox
       librewolf
     ];
@@ -225,8 +179,10 @@ let
       github-desktop
       nixfmt
 
-      rama.appGo.lazygit
-      vscodium.fhs
+      # rama.appGo.lazygit
+      # rama.appRust.zeditor
+      zed-editor
+      vscodium
     ];
 
     developmentPascal = with pkgs; [
@@ -286,6 +242,8 @@ let
     containers = with pkgs; [
       docker
       rama.appRust.oxker
+      _86box-with-roms
+      dosbox-x
     ];
 
     containersKudu = with pkgs; [
@@ -301,8 +259,8 @@ let
       gimp
       inkscape
       kdePackages.kdenlive
-      rama.appRust.photocraft
-      rama.appRust.filmcraft
+      # rama.appRust.photocraft
+      # rama.appRust.filmcraft
       # rama.appRust.vectorcraft
       # rama.appRust.cadcraft
       # rama.appRust.effectcraft
@@ -336,6 +294,9 @@ let
     games = with pkgs; [
       supertux
       wesnoth
+      hedgewars
+      astromenace
+      xonotic
       ut1999
       mindustry
       veloren
@@ -350,7 +311,6 @@ let
     ];
 
     misc = with pkgs; [
-      keepassxc
       xkeyboard-config
       libxkbcommon
       rama.appPerl.asciiquarium
@@ -382,86 +342,78 @@ let
 
     [[command]]
     label = "Brave"
-    cmd = "brave"
-    description = ""
+    cmd = "brave-origin"
 
     [[command]]
     label = "Firefox"
     cmd = "firefox"
-    description = ""
 
     [[command]]
     label = "LibreWolf"
     cmd = "librewolf"
-    description = ""
 
     [[command]]
     label = "------ Utilities"
 
     [[command]]
+    label = "86Box"
+    cmd = "86Box"
+
+    [[command]]
     label = "Mousepad"
     cmd = "mousepad"
-    description = ""
+
+    [[command]]
+    label = "Gparted"
+    cmd = "gparted"
 
     [[command]]
     label = "Jaiba Slim"
     cmd = "foot --app-id=floating-terminal -e jaiba --slim"
-    description = ""
-
-    [[command]]
-    label = "Keepass (TMP)"
-    cmd = "keepassxc"
-    description = ""
 
     [[command]]
     label = "Nemo"
     cmd = "nemo"
-    description = ""
 
     [[command]]
-    label = "File Manager"
+    label = "Favnyr"
     cmd = "favnyr"
-    description = ""
+
+    [[command]]
+    label = "Luciole"
+    cmd = "luciole"
 
     [[command]]
     label = "Midnight Commander"
     cmd = "foot -e mc"
-    description = ""
 
     [[command]]
     label = "Impala"
     cmd = "foot -e impala"
-    description = ""
 
     [[command]]
     label = "Bluetui"
     cmd = "foot -e bluetui"
-    description = ""
 
     [[command]]
     label = "Wiremix"
     cmd = "foot -e wiremix"
-    description = ""
 
     [[command]]
     label = "Btop"
     cmd = "foot -e btop"
-    description = ""
 
     [[command]]
     label = "Caiman"
     cmd = "foot -e caiman"
-    description = ""
 
     [[command]]
     label = "Fastfetch"
     cmd = "foot -e fastfetch-launch"
-    description = ""
 
     [[command]]
     label = "Calcurse"
     cmd = "foot -e calcurse"
-    description = ""
 
     [[command]]
     label = "------ Development"
@@ -469,47 +421,38 @@ let
     [[command]]
     label = "Alacritty"
     cmd = "alacritty"
-    description = ""
+
+    [[command]]
+    label = "Zed"
+    cmd = "zeditor"
 
     [[command]]
     label = "VSCodium"
     cmd = "codium"
-    description = ""
 
     [[command]]
     label = "Android Studio"
     cmd = "android-studio"
-    description = ""
 
     [[command]]
     label = "Universal Android Debloater"
     cmd = "uad-ng"
-    description = ""
 
     [[command]]
     label = "Github"
     cmd = "github-desktop"
-    description = ""
-
-    [[command]]
-    label = "Iqra"
-    cmd = "brave http://${iqraName}"
-    description = ""
 
     [[command]]
     label = "Kudu"
     cmd = "foot -e kudu"
-    description = ""
 
     [[command]]
     label = "ResTerm"
     cmd = "foot -e resterm"
-    description = ""
 
     [[command]]
     label = "Oxker"
     cmd = "foot -e oxker"
-    description = ""
 
     [[command]]
     label = "------ Multimedia"
@@ -517,130 +460,89 @@ let
     [[command]]
     label = "Cmus"
     cmd = "foot -e cmus"
-    description = ""
 
     [[command]]
     label = "VLC"
     cmd = "vlc"
-    description = ""
 
     [[command]]
     label = "Video Downloader"
     cmd = "video-downloader"
-    description = ""
 
     [[command]]
     label = "Inkscape"
     cmd = "inkscape"
-    description = ""
 
     [[command]]
     label = "Blender"
     cmd = "blender"
-    description = ""
 
     [[command]]
     label = "Gimp"
     cmd = "gimp"
-    description = ""
 
     [[command]]
     label = "Kdenlive"
     cmd = "kdenlive"
-    description = ""
 
     [[command]]
     label = "Darktable"
     cmd = "darktable"
-    description = ""
-
-    [[command]]
-    label = "Photocraft"
-    cmd = "photocraft"
-    description = ""
-
-    [[command]]
-    label = "Vectorcraft"
-    cmd = "vectorcraft"
-    description = ""
-
-    [[command]]
-    label = "Cadcraft"
-    cmd = "cadcraft"
-    description = ""
-
-    [[command]]
-    label = "Effectcraft"
-    cmd = "effectcraft"
-    description = ""
-
-    [[command]]
-    label = "Filmcraft"
-    cmd = "filmcraft"
-    description = ""
-
-    [[command]]
-    label = "Designcraft"
-    cmd = "designcraft"
-    description = ""
-
-    [[command]]
-    label = "Lightcraft"
-    cmd = "lightcraft"
-    description = ""
 
     [[command]]
     label = "------ Games"
 
     [[command]]
+    label = "Astromenace"
+    cmd = "astromenace"
+
+    [[command]]
+    label = "Xonotic"
+    cmd = "xonotic"
+
+    [[command]]
+    label = "Hedgewars"
+    cmd = "hedgewars"
+
+    [[command]]
     label = "Supertux 2"
     cmd = "supertux2"
-    description = ""
 
     [[command]]
     label = "SuperTuxKart"
     cmd = "supertuxkart"
-    description = ""
 
     [[command]]
     label = "Battle for Wesnoth"
     cmd = "wesnoth"
-    description = ""
 
     [[command]]
     label = "Mindustry"
     cmd = "mindustry"
-    description = ""
 
     [[command]]
     label = "Unreal Torunament 1999"
     cmd = "ut1999"
-    description = ""
 
     [[command]]
     label = "Veloren"
     cmd = "veloren-voxygen"
-    description = ""
 
     [[command]]
     label = "Solitaire"
     cmd = "foot -e solitaire-tui"
-    description = ""
 
     [[command]]
     label = "OpenTTD"
     cmd = "openttd"
-    description = ""
 
     [[command]]
     label = "Neverball"
     cmd = "neverball"
-    description = ""
 
     [[command]]
     label = "Torcs"
     cmd = "torcs"
-    description = ""
 
     [[command]]
     label = "------ Extras"
@@ -648,22 +550,18 @@ let
     [[command]]
     label = "Weathr"
     cmd = "foot -e weathr"
-    description = ""
 
     [[command]]
     label = "Asciiquarium"
     cmd = "foot -e asciiquarium"
-    description = ""
 
     [[command]]
     label = "Matrix"
     cmd = "foot -e matrix"
-    description = ""
 
     [[command]]
     label = "Polygon"
     cmd = "foot -e polygon"
-    description = ""
 
     [[command]]
     label = "------ System"
@@ -671,17 +569,14 @@ let
     [[command]]
     label = "Sway Exit"
     cmd = "swaymsg exit"
-    description = ""
 
     [[command]]
     label = "Reboot"
     cmd = "systemctl reboot"
-    description = ""
 
     [[command]]
     label = "Shutdown"
     cmd = "systemctl poweroff"
-    description = ""
   '';
 
   # ------ Home Config
@@ -754,82 +649,82 @@ let
 
   # ------ Builders :: Rust Desktop Apps
 
-  storytoldRustDesktop =
-    {
-      pname,
-      version,
-      hash,
-      cargoHash,
-      ...
-    }:
-    pkgs.rustPlatform.buildRustPackage {
-      inherit pname version;
+  # storytoldRustDesktop =
+  #   {
+  #     pname,
+  #     version,
+  #     hash,
+  #     cargoHash,
+  #     ...
+  #   }:
+  #   pkgs.rustPlatform.buildRustPackage {
+  #     inherit pname version;
 
-      src = pkgs.fetchFromGitHub {
-        owner = "storytold";
-        repo = pname;
-        rev = "v${version}";
-        inherit hash;
-      };
+  #     src = pkgs.fetchFromGitHub {
+  #       owner = "storytold";
+  #       repo = pname;
+  #       rev = "v${version}";
+  #       inherit hash;
+  #     };
 
-      inherit cargoHash;
+  #     inherit cargoHash;
 
-      doCheck = false;
+  #     doCheck = false;
 
-      nativeBuildInputs = with pkgs; [
-        pkg-config
-        makeWrapper
-      ];
+  #     nativeBuildInputs = with pkgs; [
+  #       pkg-config
+  #       makeWrapper
+  #     ];
 
-      buildInputs = with pkgs; [
-        # Audio
-        alsa-lib
+  #     buildInputs = with pkgs; [
+  #       # Audio
+  #       alsa-lib
 
-        # Wayland and X11
-        wayland
-        libxkbcommon
-        libX11
-        libXcursor
-        libXrandr
-        libXi
-        libxcb
-        libxkbfile
+  #       # Wayland and X11
+  #       wayland
+  #       libxkbcommon
+  #       libX11
+  #       libXcursor
+  #       libXrandr
+  #       libXi
+  #       libxcb
+  #       libxkbfile
 
-        # Graphics
-        libGL
-        vulkan-loader
+  #       # Graphics
+  #       libGL
+  #       vulkan-loader
 
-        # GTK and fonts
-        gtk3
-        fontconfig
-        freetype
-      ];
+  #       # GTK and fonts
+  #       gtk3
+  #       fontconfig
+  #       freetype
+  #     ];
 
-      postFixup = ''
-        wrapProgram $out/bin/${pname} \
-         --prefix LD_LIBRARY_PATH : ${
-           pkgs.lib.makeLibraryPath (
-             with pkgs;
-             [
-               alsa-lib
-               wayland
-               libxkbcommon
-               libGL
-               libglvnd
-               vulkan-loader
-               libX11
-               libXcursor
-               libXrandr
-               libXi
-               libxcb
-               gtk3
-               fontconfig
-               freetype
-             ]
-           )
-         }
-      '';
-    };
+  #     postFixup = ''
+  #       wrapProgram $out/bin/${pname} \
+  #        --prefix LD_LIBRARY_PATH : ${
+  #          pkgs.lib.makeLibraryPath (
+  #            with pkgs;
+  #            [
+  #              alsa-lib
+  #              wayland
+  #              libxkbcommon
+  #              libGL
+  #              libglvnd
+  #              vulkan-loader
+  #              libX11
+  #              libXcursor
+  #              libXrandr
+  #              libXi
+  #              libxcb
+  #              gtk3
+  #              fontconfig
+  #              freetype
+  #            ]
+  #          )
+  #        }
+  #     '';
+  #   };
 
   # ------ Custom Scripts
 
@@ -984,8 +879,8 @@ let
         src = pkgs.fetchFromGitHub {
           owner = "rama-oi";
           repo = "iqra";
-          rev = "647d93ff90533451b958a653b6152ee03aa7ed70";
-          hash = "sha256-2PEUCdN9dFZQIGW1h8Gb9oKYYpTIFh1Hcztwf5HWTOM=";
+          rev = "4cab79da01385f7bfcadd6b21e3385bd1fc16987";
+          hash = "sha256-VWvpNDQuoNQ8w21+XgWrsG5vniETlscklCyOYRJm3L0=";
         };
 
         sourceRoot = "${src.name}/backend";
@@ -1003,20 +898,20 @@ let
         doCheck = false;
       };
 
-      lotus-test = pkgs.rustPlatform.buildRustPackage rec {
-        pname = "lotus-test";
-        version = "2026.1";
+      # lotus-test = pkgs.rustPlatform.buildRustPackage rec {
+      #   pname = "lotus-test";
+      #   version = "2026.1";
 
-        src = pkgs.fetchFromGitHub {
-          owner = "lotus-io";
-          repo = "lotus-test";
-          rev = "47d74c161471224110469a5dfb988dc924930ac4";
-          hash = "sha256-qzVKY2uxGvTp4waxtnilkjBngt+lTjdO5zfnAZq7PiQ=";
-        };
+      #   src = pkgs.fetchFromGitHub {
+      #     owner = "lotus-io";
+      #     repo = "lotus-test";
+      #     rev = "47d74c161471224110469a5dfb988dc924930ac4";
+      #     hash = "sha256-qzVKY2uxGvTp4waxtnilkjBngt+lTjdO5zfnAZq7PiQ=";
+      #   };
 
-        cargoHash = "sha256-6IfASHXXlD19BsyDwNyFTiOFCUBWmsbWfQFyyz/6sOQ=";
-        doCheck = false;
-      };
+      #   cargoHash = "sha256-6IfASHXXlD19BsyDwNyFTiOFCUBWmsbWfQFyyz/6sOQ=";
+      #   doCheck = false;
+      # };
 
       matrix = pkgs.stdenv.mkDerivation rec {
         pname = "matrix";
@@ -1086,18 +981,77 @@ let
 
     appRust = {
 
+      # zeditor = pkgs.rustPlatform.buildRustPackage rec {
+      #   pname = "zed";
+      #   version = "v1.3.2";
+
+      #   src = pkgs.fetchFromGitHub {
+      #     owner = "zed-industries";
+      #     repo = "zed";
+      #     rev = "990565e563c9973425dac6dd72606b0d2dd9e21f";
+      #     hash = "sha256-g5zRq541bGkyxEZjGK3DsvOCNKxJWHxU/zXiwIseEiY=";
+      #   };
+
+      #   cargoHash = "sha256-hUQpODR8jx4zdh/ThjywGYwnkZ229TNIpuXRwuIRNwU=";
+
+      #   nativeBuildInputs = with pkgs; [
+      #     cmake
+      #     curl
+      #     perl
+      #     pkg-config
+      #     protobuf
+      #     cargo-about
+      #     rustPlatform.bindgenHook
+      #   ];
+
+      #   buildInputs = with pkgs; [
+      #     curl
+      #     fontconfig
+      #     freetype
+      #     libgit2
+      #     openssl
+      #     sqlite
+      #     zlib
+      #     zstd
+
+      #     alsa-lib
+      #     glib
+      #     libva
+      #     libxkbcommon
+      #     wayland
+
+      #     vulkan-loader
+      #     libglvnd
+      #     libx11
+      #     libxcb
+      #     libdrm
+      #     libgbm
+      #     libxcomposite
+      #     libxdamage
+      #     libxext
+      #     libxfixes
+      #     libxrandr
+      #   ];
+
+      #   postInstall = ''
+
+      #   '';
+
+      #   doCheck = false;
+      # };
+
       favnyr = pkgs.rustPlatform.buildRustPackage rec {
         pname = "Favnyr";
-        version = "v0.3.8";
+        version = "v0.3.9";
 
         src = pkgs.fetchFromGitHub {
           owner = "GlitchAwakened";
           repo = "Favnyr";
-          rev = "33e0e446d7a0dec43d3bfacd295abfae4b87afeb";
-          hash = "sha256-VunQJzUGdnCmIWPg6IW7WHSwcfwBD+QDf1Dz8urdsKI=";
+          rev = "f437e99859da90bd902f53cd80b094d76d32cb9c";
+          hash = "sha256-Mirrj7wk9qigD+iOhHJ15aJzjgwQrfXWc5hmEaBTl5A=";
         };
 
-        cargoHash = "sha256-bLZSH3B7Iyb1h9aUocthBjXSxv1ZWivdyXwbSxhhjkk=";
+        cargoHash = "sha256-knRxvHSXtOEHuYW8pC1Gms2jXMGRV5EDIfvumpIJd4M=";
 
         nativeBuildInputs = with pkgs; [
           pkg-config
@@ -1109,7 +1063,12 @@ let
           fontconfig
           wayland
           libxkbcommon
+          libX11
+          libXcursor
+          libXrandr
+          libXi
           libGL
+          vulkan-loader
           stdenv.cc.cc.lib
         ];
 
@@ -1126,11 +1085,15 @@ let
                 pkgs.wayland
                 pkgs.libxkbcommon
                 pkgs.libGL
+                pkgs.vulkan-loader
+                pkgs.libX11
+                pkgs.libXcursor
+                pkgs.libXrandr
+                pkgs.libXi
                 pkgs.fontconfig
                 pkgs.stdenv.cc.cc.lib
               ]
-            }
-        '';
+            }'';
 
         doCheck = false;
       };
@@ -1167,16 +1130,16 @@ let
 
       kudu = pkgs.rustPlatform.buildRustPackage rec {
         pname = "kudu";
-        version = "v0.3.0";
+        version = "v0.6.0";
 
         src = pkgs.fetchFromGitHub {
           owner = "pythops";
           repo = "kudu";
           rev = "${version}";
-          hash = "sha256-6XPl51t7g0l7lMdC12fUyUsi/DSaX9D9mIO4X7EXYlc=";
+          hash = "sha256-TOIciWkcsIjj0JtKwb29/0BySqBEX0twAp2g+zqd8bY=";
         };
 
-        cargoHash = "sha256-xILrjqBjWmBtzamXQ/fJuyPYn/Hq2thP3P9a+X6lYJU=";
+        cargoHash = "sha256-D1UevEiWqV15s7r83B6gUOOJlSSdUQRmlGZ25woYOkI=";
         doCheck = false;
       };
 
@@ -1210,20 +1173,20 @@ let
         doCheck = false;
       };
 
-      photocraft = storytoldRustDesktop {
-        pname = "photocraft";
-        # 20
-        version = "0.8.0";
-        hash = "sha256-jjQXjLLAg1hfp9Ikw/f8TmmG7hWOa/zaxA5u2oVB+dQ=";
-        cargoHash = "sha256-X5AB6CkTqlwpBSjFqNwMBvUZmYGzeFLVMlqGUscztNI=";
-      };
+      # photocraft = storytoldRustDesktop {
+      #   pname = "photocraft";
+      #   # 20
+      #   version = "0.8.0";
+      #   hash = "sha256-jjQXjLLAg1hfp9Ikw/f8TmmG7hWOa/zaxA5u2oVB+dQ=";
+      #   cargoHash = "sha256-X5AB6CkTqlwpBSjFqNwMBvUZmYGzeFLVMlqGUscztNI=";
+      # };
 
-      vectorcraft = storytoldRustDesktop {
-        pname = "vectorcraft";
-        version = "0.6.0";
-        hash = "sha256-X93323XP5NsLlnrJXEb3glFqgXKwWafTYmX/L8Wxofs=";
-        cargoHash = "sha256-xn6L3VaWBzUHt5PXsDa+p6rFincXa5oB04Dcag3vAB4=";
-      };
+      # vectorcraft = storytoldRustDesktop {
+      #   pname = "vectorcraft";
+      #   version = "0.6.0";
+      #   hash = "sha256-X93323XP5NsLlnrJXEb3glFqgXKwWafTYmX/L8Wxofs=";
+      #   cargoHash = "sha256-xn6L3VaWBzUHt5PXsDa+p6rFincXa5oB04Dcag3vAB4=";
+      # };
 
       # cadcraft = storytoldRustDesktop {
       #   pname = "cadcraft";
@@ -1232,33 +1195,33 @@ let
       #   cargoHash = "sha256-n7BLuz7ensk1ro4tNW1J6wqbyOPxvqeHgYftlAaDSHo=";
       # };
 
-      effectcraft = storytoldRustDesktop {
-        pname = "effectcraft";
-        version = "0.7.0";
-        hash = "sha256-4Yv2dcN8DSLzF2QTmz3FCW3Hr7yFMemjxEgCW7jTGeU=";
-        cargoHash = "sha256-BqmywAtIP6yuNV+qKxZD7eEiMA5g7wDglKYi9/wtUwU=";
-      };
+      # effectcraft = storytoldRustDesktop {
+      #   pname = "effectcraft";
+      #   version = "0.7.0";
+      #   hash = "sha256-4Yv2dcN8DSLzF2QTmz3FCW3Hr7yFMemjxEgCW7jTGeU=";
+      #   cargoHash = "sha256-BqmywAtIP6yuNV+qKxZD7eEiMA5g7wDglKYi9/wtUwU=";
+      # };
 
-      filmcraft = storytoldRustDesktop {
-        pname = "filmcraft";
-        version = "0.5.0";
-        hash = "sha256-X/pSYTJbacvEqnVrLgTROo0PVYNZirdNwPhlANk+AgI=";
-        cargoHash = "sha256-uyTw0UKRUlASLuVR1PrHRcbBg1o0zaLrFvDau7tbzc0=";
-      };
+      # filmcraft = storytoldRustDesktop {
+      #   pname = "filmcraft";
+      #   version = "0.5.0";
+      #   hash = "sha256-X/pSYTJbacvEqnVrLgTROo0PVYNZirdNwPhlANk+AgI=";
+      #   cargoHash = "sha256-uyTw0UKRUlASLuVR1PrHRcbBg1o0zaLrFvDau7tbzc0=";
+      # };
 
-      designcraft = storytoldRustDesktop {
-        pname = "designcraft";
-        version = "0.5.0";
-        hash = "sha256-aU3DEa+DPKy/ySBhyaCS/7G1QRONYwCmDnXIJhindWE=";
-        cargoHash = "sha256-6aa9qlA7d707bKMnqki5W+12xUF23OM/mIUD1ZowNDI=";
-      };
+      # designcraft = storytoldRustDesktop {
+      #   pname = "designcraft";
+      #   version = "0.5.0";
+      #   hash = "sha256-aU3DEa+DPKy/ySBhyaCS/7G1QRONYwCmDnXIJhindWE=";
+      #   cargoHash = "sha256-6aa9qlA7d707bKMnqki5W+12xUF23OM/mIUD1ZowNDI=";
+      # };
 
-      lightcraft = storytoldRustDesktop {
-        pname = "lightcraft";
-        version = "0.5.0";
-        hash = "sha256-N/V/MIf+8u9zCytsWLIr4muXjmrqfc+o78PFUFhlQS8=";
-        cargoHash = "sha256-IAhOBq6dnMmbmZFVv4UQh2wmt2hNKYmWJ1PhTFI4dsU=";
-      };
+      # lightcraft = storytoldRustDesktop {
+      #   pname = "lightcraft";
+      #   version = "0.5.0";
+      #   hash = "sha256-N/V/MIf+8u9zCytsWLIr4muXjmrqfc+o78PFUFhlQS8=";
+      #   cargoHash = "sha256-IAhOBq6dnMmbmZFVv4UQh2wmt2hNKYmWJ1PhTFI4dsU=";
+      # };
     };
 
     appGo = {
@@ -1294,25 +1257,25 @@ let
         doCheck = false;
       };
 
-      lazygit = pkgs.buildGoModule rec {
-        pname = "lazygit";
-        version = "v0.64.1";
+      # lazygit = pkgs.buildGoModule rec {
+      #   pname = "lazygit";
+      #   version = "v0.64.1";
 
-        src = pkgs.fetchFromGitHub {
-          owner = "jesseduffield";
-          repo = "lazygit";
-          rev = "v0.64.1";
-          hash = "sha256-UYyIrSHk+efKvHvxQs7FsOGA7e0uM9mg+1O1WRJIeEU=";
-        };
+      #   src = pkgs.fetchFromGitHub {
+      #     owner = "jesseduffield";
+      #     repo = "lazygit";
+      #     rev = "v0.64.1";
+      #     hash = "sha256-UYyIrSHk+efKvHvxQs7FsOGA7e0uM9mg+1O1WRJIeEU=";
+      #   };
 
-        vendorHash = null;
+      #   vendorHash = null;
 
-        nativeCheckInputs = [
-          pkgs.gitMinimal
-        ];
+      #   nativeCheckInputs = [
+      #     pkgs.gitMinimal
+      #   ];
 
-        doCheck = false;
-      };
+      #   doCheck = false;
+      # };
 
       solitaire = pkgs.buildGoModule rec {
         pname = "solitaire-tui";
@@ -1331,6 +1294,21 @@ let
     };
 
     appCpp = {
+      luciole = pkgs.stdenv.mkDerivation rec {
+
+        version = "1.0.0";
+
+        src = fetchFromGitHub {
+          owner = "noctalia-dev";
+          repo = "luciole";
+          rev = "v${version}";
+          hash = lib.fakeHash;
+        };
+
+        doCheck = false;
+      };
+    };
+
       btop = pkgs.stdenv.mkDerivation rec {
         pname = "btop";
         version = "1.4.7";
@@ -1375,28 +1353,28 @@ let
         doCheck = false;
       };
 
-      tmux = pkgs.stdenv.mkDerivation rec {
-        pname = "tmux";
-        version = "master";
-        src = pkgs.fetchFromGitHub {
-          owner = "tmux";
-          repo = "tmux";
-          rev = "master";
-          hash = "sha256-pDPFeJUfxCSv4WNB9ZWmIa4C1Pcqb5zIxgRpZhFIMXs=";
-        };
-        nativeBuildInputs = with pkgs; [
-          autoconf
-          automake
-          pkg-config
-        ];
-        buildInputs = with pkgs; [
-          libevent
-          ncurses
-          bison
-        ];
-        preConfigure = "sh autogen.sh ";
-        doCheck = false;
-      };
+      # tmux = pkgs.stdenv.mkDerivation rec {
+      #   pname = "tmux";
+      #   version = "master";
+      #   src = pkgs.fetchFromGitHub {
+      #     owner = "tmux";
+      #     repo = "tmux";
+      #     rev = "master";
+      #     hash = "sha256-pDPFeJUfxCSv4WNB9ZWmIa4C1Pcqb5zIxgRpZhFIMXs=";
+      #   };
+      #   nativeBuildInputs = with pkgs; [
+      #     autoconf
+      #     automake
+      #     pkg-config
+      #   ];
+      #   buildInputs = with pkgs; [
+      #     libevent
+      #     ncurses
+      #     bison
+      #   ];
+      #   preConfigure = "sh autogen.sh ";
+      #   doCheck = false;
+      # };
     };
 
     appPerl = {
@@ -1822,6 +1800,9 @@ in
     exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
     exec systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
 
+    # Polkit Authentication Agent
+    exec ${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1
+
     # tilekeeper
     exec tilekeeper daemon
 
@@ -2206,6 +2187,13 @@ in
     nerd-fonts.jetbrains-mono
   ];
 
+  # ------ App images
+
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
   # ------ Bash
 
   programs.bash = {
@@ -2219,16 +2207,15 @@ in
       mkdir = "mkdir -p";
       ".." = "cd ..";
       weathr = "weathr --simulate thunderstorm --hide-hud";
-      lotus = "lotus-test";
-      restart_audio = "systemctl --user restart wireplumber
-";
+      ra = "systemctl --user restart wireplumber";
+      # lotus = "lotus-test";
     };
 
     shellInit = ''
       export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
     '';
 
-    promptInit = ''
+  promptInit = ''
       ${bashColorInit}
 
       android_api4() {
@@ -2262,7 +2249,7 @@ in
 
       record() {
         clear
-        
+
         timestamp=$(date '+%Y-%m-%d_%H-%M-%S')
         wf-recorder -o eDP-1 -f "$HOME/Videos/screen-$timestamp.mp4"
       }
