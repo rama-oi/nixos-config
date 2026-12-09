@@ -35,6 +35,9 @@ let
 
   username = "iqra";
 
+  iqraName = "iqra";
+  iqraPort = 80;
+
   bashColors = {
     RESET = "0";
     BOLD = "1";
@@ -129,8 +132,8 @@ let
   theme = {
     # current = themes.tokyoNight;
     current = themes.catppuccinMocha // {
-      accent20 = "#f5c2e7"; # pink
-      # accent20 = "#89b4fa"; # blue
+      # accent20 = "#f5c2e7"; # pink
+      accent20 = "#89b4fa"; # blue
       # accent20 = "#f38ba8"; # red
       # accent20 = "#a6e3a1"; # green
       # accent20 = "#fab387"; # peach
@@ -161,6 +164,8 @@ let
       nemo-with-extensions
       mc
       mousepad
+      rama.appGo.tilekeeper
+      rama.appRust.favnyr
     ];
 
     themes = with pkgs; [
@@ -216,12 +221,12 @@ let
 
     development = with pkgs; [
       git
-      vscodium
       nodejs_26
       github-desktop
       nixfmt
 
       rama.appGo.lazygit
+      vscodium.fhs
     ];
 
     developmentPascal = with pkgs; [
@@ -241,6 +246,10 @@ let
       nim
     ];
 
+    developmentJava = with pkgs; [
+      jdk
+    ];
+
     developmentSql = with pkgs; [
       postgresql
     ];
@@ -258,6 +267,10 @@ let
       go
     ];
 
+    developmentZig = with pkgs; [
+      zig
+    ];
+
     developmentAndroid = with pkgs; [
       android-studio
       androidSdk
@@ -272,7 +285,6 @@ let
 
     containers = with pkgs; [
       docker
-
       rama.appRust.oxker
     ];
 
@@ -289,6 +301,13 @@ let
       gimp
       inkscape
       kdePackages.kdenlive
+      rama.appRust.photocraft
+      rama.appRust.filmcraft
+      # rama.appRust.vectorcraft
+      # rama.appRust.cadcraft
+      # rama.appRust.effectcraft
+      # rama.appRust.designcraft
+      # rama.appRust.lightcraft
 
       imagemagick
       darktable
@@ -400,6 +419,11 @@ let
     description = ""
 
     [[command]]
+    label = "File Manager"
+    cmd = "favnyr"
+    description = ""
+
+    [[command]]
     label = "Midnight Commander"
     cmd = "foot -e mc"
     description = ""
@@ -468,6 +492,11 @@ let
     description = ""
 
     [[command]]
+    label = "Iqra"
+    cmd = "brave http://${iqraName}"
+    description = ""
+
+    [[command]]
     label = "Kudu"
     cmd = "foot -e kudu"
     description = ""
@@ -523,6 +552,41 @@ let
     [[command]]
     label = "Darktable"
     cmd = "darktable"
+    description = ""
+
+    [[command]]
+    label = "Photocraft"
+    cmd = "photocraft"
+    description = ""
+
+    [[command]]
+    label = "Vectorcraft"
+    cmd = "vectorcraft"
+    description = ""
+
+    [[command]]
+    label = "Cadcraft"
+    cmd = "cadcraft"
+    description = ""
+
+    [[command]]
+    label = "Effectcraft"
+    cmd = "effectcraft"
+    description = ""
+
+    [[command]]
+    label = "Filmcraft"
+    cmd = "filmcraft"
+    description = ""
+
+    [[command]]
+    label = "Designcraft"
+    cmd = "designcraft"
+    description = ""
+
+    [[command]]
+    label = "Lightcraft"
+    cmd = "lightcraft"
     description = ""
 
     [[command]]
@@ -620,6 +684,43 @@ let
     description = ""
   '';
 
+  # ------ Home Config
+
+  tilekeeperConfig = pkgs.writeText "tilekeeper-config.toml" ''
+    [tilekeeper]
+    defaultLayout = "MasterStack"
+    stackSide = "righ"
+    masterWidth = 50
+    visibleStackLimit = 0
+
+    [workspace.1]
+    defaultLayout = "MasterStack"
+
+    [workspace.2]
+    defaultLayout = "MasterStack"
+
+    [workspace.3]
+    defaultLayout = "MasterStack"
+
+    [workspace.4]
+    defaultLayout = "MasterStack"
+
+    [workspace.5]
+    defaultLayout = "MasterStack"
+
+    [workspace.6]
+    defaultLayout = "MasterStack"
+
+    [workspace.7]
+    defaultLayout = "MasterStack"
+
+    [workspace.8]
+    defaultLayout = "MasterStack"
+
+    [workspace.9]
+    defaultLayout = "MasterStack"
+  '';
+
   nixTheme = pkgs.writeText "nixos.toml" ''
     theme = "nixos"
 
@@ -651,23 +752,89 @@ let
     shell_shadow = "#313244"
   '';
 
+  # ------ Builders :: Rust Desktop Apps
+
+  storytoldRustDesktop =
+    {
+      pname,
+      version,
+      hash,
+      cargoHash,
+      ...
+    }:
+    pkgs.rustPlatform.buildRustPackage {
+      inherit pname version;
+
+      src = pkgs.fetchFromGitHub {
+        owner = "storytold";
+        repo = pname;
+        rev = "v${version}";
+        inherit hash;
+      };
+
+      inherit cargoHash;
+
+      doCheck = false;
+
+      nativeBuildInputs = with pkgs; [
+        pkg-config
+        makeWrapper
+      ];
+
+      buildInputs = with pkgs; [
+        # Audio
+        alsa-lib
+
+        # Wayland and X11
+        wayland
+        libxkbcommon
+        libX11
+        libXcursor
+        libXrandr
+        libXi
+        libxcb
+        libxkbfile
+
+        # Graphics
+        libGL
+        vulkan-loader
+
+        # GTK and fonts
+        gtk3
+        fontconfig
+        freetype
+      ];
+
+      postFixup = ''
+        wrapProgram $out/bin/${pname} \
+         --prefix LD_LIBRARY_PATH : ${
+           pkgs.lib.makeLibraryPath (
+             with pkgs;
+             [
+               alsa-lib
+               wayland
+               libxkbcommon
+               libGL
+               libglvnd
+               vulkan-loader
+               libX11
+               libXcursor
+               libXrandr
+               libXi
+               libxcb
+               gtk3
+               fontconfig
+               freetype
+             ]
+           )
+         }
+      '';
+    };
+
   # ------ Custom Scripts
 
   rama = {
     script = {
-      # waybarQuote = pkgs.writeShellScriptBin "rama-waybar-quote" ''
-      #   quotes=(
-      #     "be the problem you want to see in the world"
-      #     "the horrors persist, but so do i"
-      #     "wake up. commit nonsense."
-      #     "have you tried turning yourself off and on again?"
-      #     "god gives his hardest battles to his silliest soldiers"
-      #     "another day, another poor decision"
-      #   )
-
-      #   printf '%s\n' "''${quotes[@]}" | ${pkgs.coreutils}/bin/shuf -n 1
-      # '';
-
       waybarBluetooth = pkgs.writeShellScriptBin "rama-waybar-bluetooth" ''
         if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
           printf '{"text":"bt:1","class":"bt-on"}'
@@ -754,16 +921,16 @@ let
     app = {
       jaiba = pkgs.rustPlatform.buildRustPackage rec {
         pname = "jaiba";
-        version = "2026.7";
+        version = "2026.8";
 
         src = pkgs.fetchFromGitHub {
           owner = "rama-oi";
           repo = "jaiba";
-          rev = "cbe20990c31e441b00977de49868671e673c0e68";
-          hash = "sha256-oCdk8gB+5Siu3BNSpzhLC+mBtTJG7niomAb6MYTxJK0=";
+          rev = "179c189e7f10e382f82088d6a290d3b0b3a923ba";
+          hash = "sha256-hA2Lv1D4kA8wxvGzhhe2uUkfF1i++YD/lSGdIisG/Nw=";
         };
 
-        cargoHash = "sha256-6rlpLP5q7AtHGMyh2U7cmIt+4f40AGgg0GJiV9ODDso=";
+        cargoHash = "sha256-r5vNY65lxhSoWNGxHjEcAOxhHgnpQGj6WWXqNI/AgUU=";
         doCheck = false;
       };
 
@@ -807,6 +974,32 @@ let
         };
 
         cargoHash = "sha256-Bhul97WcC/Pbu0QixOG5XytoW5nrqy9efYOX1xox3AI=";
+        doCheck = false;
+      };
+
+      iqra = pkgs.rustPlatform.buildRustPackage rec {
+        pname = "iqra";
+        version = "0.1.0";
+
+        src = pkgs.fetchFromGitHub {
+          owner = "rama-oi";
+          repo = "iqra";
+          rev = "647d93ff90533451b958a653b6152ee03aa7ed70";
+          hash = "sha256-2PEUCdN9dFZQIGW1h8Gb9oKYYpTIFh1Hcztwf5HWTOM=";
+        };
+
+        sourceRoot = "${src.name}/backend";
+
+        cargoLock.lockFile = "${src}/backend/Cargo.lock";
+
+        nativeBuildInputs = with pkgs; [
+          pkg-config
+        ];
+
+        buildInputs = with pkgs; [
+          zlib
+        ];
+
         doCheck = false;
       };
 
@@ -892,6 +1085,56 @@ let
     };
 
     appRust = {
+
+      favnyr = pkgs.rustPlatform.buildRustPackage rec {
+        pname = "Favnyr";
+        version = "v0.3.8";
+
+        src = pkgs.fetchFromGitHub {
+          owner = "GlitchAwakened";
+          repo = "Favnyr";
+          rev = "33e0e446d7a0dec43d3bfacd295abfae4b87afeb";
+          hash = "sha256-VunQJzUGdnCmIWPg6IW7WHSwcfwBD+QDf1Dz8urdsKI=";
+        };
+
+        cargoHash = "sha256-bLZSH3B7Iyb1h9aUocthBjXSxv1ZWivdyXwbSxhhjkk=";
+
+        nativeBuildInputs = with pkgs; [
+          pkg-config
+          autoPatchelfHook
+          makeWrapper
+        ];
+
+        buildInputs = with pkgs; [
+          fontconfig
+          wayland
+          libxkbcommon
+          libGL
+          stdenv.cc.cc.lib
+        ];
+
+        postInstall = ''
+          wrapProgram $out/bin/favnyr \
+            --prefix PATH : ${
+              pkgs.lib.makeBinPath [
+                pkgs.p7zip
+                pkgs.poppler-utils
+              ]
+            } \
+            --prefix LD_LIBRARY_PATH : ${
+              pkgs.lib.makeLibraryPath [
+                pkgs.wayland
+                pkgs.libxkbcommon
+                pkgs.libGL
+                pkgs.fontconfig
+                pkgs.stdenv.cc.cc.lib
+              ]
+            }
+        '';
+
+        doCheck = false;
+      };
+
       impala = pkgs.rustPlatform.buildRustPackage rec {
         pname = "impala";
         version = "v0.8.0";
@@ -966,6 +1209,56 @@ let
         cargoHash = "sha256-xIjFleANgzoTS+4Yky+mvtX1IeU6IdaH1YuB8W8bYIo=";
         doCheck = false;
       };
+
+      photocraft = storytoldRustDesktop {
+        pname = "photocraft";
+        # 20
+        version = "0.8.0";
+        hash = "sha256-jjQXjLLAg1hfp9Ikw/f8TmmG7hWOa/zaxA5u2oVB+dQ=";
+        cargoHash = "sha256-X5AB6CkTqlwpBSjFqNwMBvUZmYGzeFLVMlqGUscztNI=";
+      };
+
+      vectorcraft = storytoldRustDesktop {
+        pname = "vectorcraft";
+        version = "0.6.0";
+        hash = "sha256-X93323XP5NsLlnrJXEb3glFqgXKwWafTYmX/L8Wxofs=";
+        cargoHash = "sha256-xn6L3VaWBzUHt5PXsDa+p6rFincXa5oB04Dcag3vAB4=";
+      };
+
+      # cadcraft = storytoldRustDesktop {
+      #   pname = "cadcraft";
+      #   version = "0.17.0";
+      #   hash = "sha256-Yf5bRRsvQbHdqBMScBb7qmsm18c8DSqvMx48Ab2Lli0=";
+      #   cargoHash = "sha256-n7BLuz7ensk1ro4tNW1J6wqbyOPxvqeHgYftlAaDSHo=";
+      # };
+
+      effectcraft = storytoldRustDesktop {
+        pname = "effectcraft";
+        version = "0.7.0";
+        hash = "sha256-4Yv2dcN8DSLzF2QTmz3FCW3Hr7yFMemjxEgCW7jTGeU=";
+        cargoHash = "sha256-BqmywAtIP6yuNV+qKxZD7eEiMA5g7wDglKYi9/wtUwU=";
+      };
+
+      filmcraft = storytoldRustDesktop {
+        pname = "filmcraft";
+        version = "0.5.0";
+        hash = "sha256-X/pSYTJbacvEqnVrLgTROo0PVYNZirdNwPhlANk+AgI=";
+        cargoHash = "sha256-uyTw0UKRUlASLuVR1PrHRcbBg1o0zaLrFvDau7tbzc0=";
+      };
+
+      designcraft = storytoldRustDesktop {
+        pname = "designcraft";
+        version = "0.5.0";
+        hash = "sha256-aU3DEa+DPKy/ySBhyaCS/7G1QRONYwCmDnXIJhindWE=";
+        cargoHash = "sha256-6aa9qlA7d707bKMnqki5W+12xUF23OM/mIUD1ZowNDI=";
+      };
+
+      lightcraft = storytoldRustDesktop {
+        pname = "lightcraft";
+        version = "0.5.0";
+        hash = "sha256-N/V/MIf+8u9zCytsWLIr4muXjmrqfc+o78PFUFhlQS8=";
+        cargoHash = "sha256-IAhOBq6dnMmbmZFVv4UQh2wmt2hNKYmWJ1PhTFI4dsU=";
+      };
     };
 
     appGo = {
@@ -976,11 +1269,28 @@ let
         src = pkgs.fetchFromGitHub {
           owner = "unkn0wn-root";
           repo = "resterm";
-          rev = "v1.2.4";
+          rev = "${version}";
           hash = "sha256-vp1/yWDqx8fQp4NifjENr/x8e0TVSRlLYv7TshfwC2Y=";
         };
 
         vendorHash = "sha256-AYe9qB4t1ocL3qQpwXz1Rm91q238rD68ewcwjUxO9nM=";
+        doCheck = false;
+      };
+
+      tilekeeper = pkgs.buildGoModule rec {
+        pname = "tilekeeper";
+        version = "v0.1.2";
+
+        src = pkgs.fetchFromGitHub {
+          owner = "mschulkind-oss";
+          repo = "tilekeeper";
+          rev = "${version}";
+          hash = "sha256-3EU2b/xHaEaIwZgFALjTmr8GcYzZ2QV6ulELnklOYL8=";
+        };
+
+        subPackages = [ "cmd/tilekeeper" ];
+
+        vendorHash = "sha256-pbA/AlBz3cQYRTMnQ/qBPcinYOKokrBLNhkbRTq54gE=";
         doCheck = false;
       };
 
@@ -1072,7 +1382,7 @@ let
           owner = "tmux";
           repo = "tmux";
           rev = "master";
-          hash = "sha256-8iHDI0CVcJLcLIaMhgJEI0V5HZ7rKMCjYIEXNgEOrhI=";
+          hash = "sha256-pDPFeJUfxCSv4WNB9ZWmIa4C1Pcqb5zIxgRpZhFIMXs=";
         };
         nativeBuildInputs = with pkgs; [
           autoconf
@@ -1260,7 +1570,23 @@ let
 
 in
 {
+
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      stdenv.cc.cc.lib
+    ];
+  };
+
   # ------ Home Config
+  system.activationScripts.tilekeeperConfig = ''
+    install -d -m 0755 /home/${username}/.config/tilekeeper
+    install -m 0644 ${tilekeeperConfig} \
+      /home/${username}/.config/tilekeeper/config.toml
+    chown ${username}:users \
+      /home/${username}/.config/tilekeeper/config.toml
+  '';
+
   system.activationScripts.nixTheme = ''
     install -d -m 0755 /home/${username}/.config/rama/themes
     install -m 0644 ${nixTheme} /home/${username}/.config/rama/themes/nixos.toml
@@ -1314,6 +1640,8 @@ in
 
   # ------ Boot :: GRUB
   boot = {
+    kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 80;
+
     loader = {
       systemd-boot.enable = false;
 
@@ -1347,6 +1675,7 @@ in
 
   networking = {
     hostName = username;
+    hosts."127.0.0.1" = [ iqraName ];
     networkmanager.enable = false;
     wireless.iwd.enable = true;
   };
@@ -1493,6 +1822,9 @@ in
     exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
     exec systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
 
+    # tilekeeper
+    exec tilekeeper daemon
+
     exec udiskie
     exec waybar --config /etc/waybar/config --style /etc/waybar/style.css
     exec rama-battery-monitor
@@ -1530,18 +1862,6 @@ in
     gaps inner ${theme.spacing.md}
     gaps outer ${theme.spacing.sm}
 
-    # Terminal
-    bindsym $mod+z exec foot
-
-    # Application launcher
-    bindsym $mod+space exec rama-coqui-launch
-
-    # Close window
-    bindsym $mod+x kill
-
-    # Reload Sway
-    bindsym $mod+r reload
-
     # Floating Terminals
     for_window [app_id="floating-terminal"] floating enable, resize set width 350px height 400px, move position center
 
@@ -1554,27 +1874,29 @@ in
 
     ${workspaceBindings}
 
-    # Resizing
+    bindsym $mod+m nop tilekeeper swap-master
+    bindsym $mod+z exec foot
+    bindsym $mod+space exec rama-coqui-launch
+    bindsym $mod+x kill
+    bindsym $mod+r reload
     bindsym $mod+comma resize shrink width 1 ppt
     bindsym $mod+period resize grow width 1 ppt
+    bindsym $mod+s exec grim -g "$(slurp)" - | wl-copy
+
+    bindsym $mod+Up exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+
+    bindsym $mod+Down exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%-
+
+    bindsym $mod+Left exec brightnessctl set 1%-
+    bindsym $mod+Right exec brightnessctl set 1%+
 
     # Volume
     bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
-    bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-
-    bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+
 
     # Microphone
     bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
 
-    # Brightness
-    bindsym --locked XF86MonBrightnessDown exec brightnessctl set 1%-
-    bindsym --locked XF86MonBrightnessUp exec brightnessctl set 1%+
-
     # Touchpad toggle
     bindsym --locked XF86TouchpadToggle exec rama-toggle-signals
-
-    # Screenshot
-    bindsym Print exec grim -g "$(slurp)" - | wl-copy
   '';
 
   environment.etc."swaynag/config".text = ''
@@ -1839,6 +2161,33 @@ in
     size = ${theme.font.size}
   '';
 
+  # ------ Services :: Iqra
+  systemd.user.services.iqra = {
+    description = "Iqra git client";
+    wantedBy = [ "default.target" ];
+
+    path = with pkgs; [
+      git
+      openssh
+    ];
+
+    environment = {
+      IQRA_HOST = "127.0.0.1"; # no login yet: keep it on this machine
+      IQRA_PORT = toString iqraPort;
+      IQRA_ALLOWED_HOSTS = iqraName; # the service only answers to names it is told about
+      # IQRA_CLONE_DIR = "/home/${username}/Projects"; # where new clones go (this is the default)
+      # SSH_AUTH_SOCK = "%t/ssh-agent"; # with programs.ssh.startAgent = true, for passphrase-protected keys
+    };
+
+    serviceConfig = {
+      ExecStart = "${rama.app.iqra}/bin/iqra";
+      Restart = "on-failure";
+      RestartSec = 2;
+      NoNewPrivileges = true;
+      # PrivateTmp = true;
+    };
+  };
+
   # ------ Services :: Docker
 
   virtualisation.docker.enable = true;
@@ -1871,10 +2220,45 @@ in
       ".." = "cd ..";
       weathr = "weathr --simulate thunderstorm --hide-hud";
       lotus = "lotus-test";
+      restart_audio = "systemctl --user restart wireplumber
+";
     };
+
+    shellInit = ''
+      export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
+    '';
 
     promptInit = ''
       ${bashColorInit}
+
+      android_api4() {
+        qemu-system-i386 \
+          -enable-kvm \
+          -machine pc \
+          -cpu qemu32 \
+          -smp 1 \
+          -m 512 \
+          -drive file=/home/iqra/VirtualMachines/android_4/disk/android.qcow2,format=qcow2,if=ide \
+          -boot order=c \
+          -vga std \
+          -display gtk,grab-on-hover=off \
+          -netdev user,id=net0,hostfwd=tcp:127.0.0.1:4444-:5555 \
+          -device e1000,netdev=net0 \
+          -drive if=none,id=usbstick,format=raw,file=/home/iqra/android-usb.img \
+          -device usb-ehci,id=ehci \
+          -device usb-storage,bus=ehci.0,drive=usbstick
+      }
+
+      android_api4_transfer_sync() {
+        sudo mount -o loop ~/android-usb.img /tmp/android-usb
+        sudo cp ~/android-transfer/*.apk /tmp/android-usb/
+        sync
+        sudo umount /tmp/android-usb
+      }
+
+      cm() {
+        GIT_AUTHOR_DATE="1986-11-18T01:00:00" GIT_COMMITTER_DATE="1986-11-18T01:00:00" git commit -m "V$1"
+      }
 
       record() {
         clear
@@ -1883,7 +2267,7 @@ in
         wf-recorder -o eDP-1 -f "$HOME/Videos/screen-$timestamp.mp4"
       }
 
-      update() {
+      nxu() {
         clear
 
         current_generation=$(readlink /nix/var/nix/profiles/system | sed -E 's/[^-]*-([0-9]+)-link/\1/')
@@ -1907,6 +2291,16 @@ in
         nohup waybar --config /etc/waybar/config --style /etc/waybar/style.css >/dev/null 2>&1 &
 
         printf '%b\n' "''${LIGHTBLUE}Desktop reloaded.''${RESET}"
+      }
+
+      nxc() {
+        clear
+        sudo nix-collect-garbage -d
+      }
+
+      nxo() {
+        clear
+        sudo nix-store --optimise
       }
 
       DIR="''${BOLD}''${LIGHTGREEN}"
