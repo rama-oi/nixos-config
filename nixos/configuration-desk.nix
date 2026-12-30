@@ -1672,10 +1672,57 @@ in
 
   virtualisation.docker.enable = true;
 
-  # ------ Local AI
+  # ------ Networking :: Firewall
+
+  networking.firewall = {
+    enable = true;
+
+    allowedTCPPorts = [
+      3000
+    ];
+
+    extraCommands = ''
+      iptables -A nixos-fw -s 192.168.8.0/24 -p tcp --dport 11434 -j nixos-fw-accept
+    '';
+
+    extraStopCommands = ''
+      iptables -D nixos-fw -s 192.168.8.0/24 -p tcp --dport 11434 -j nixos-fw-accept 2>/dev/null || true
+    '';
+  };
+
+  # ------ Local AI :: Ollama
 
   services.ollama = {
     enable = true;
+    host = "0.0.0.0";
+    port = 11434;
+
+    openFirewall = false;
+  };
+
+  # ------ Local AI :: Open WebUI
+
+  services.open-webui = {
+    enable = true;
+
+    host = "0.0.0.0";
+    port = 3000;
+
+    openFirewall = true;
+
+    # Persistent database, uploads and application data.
+    stateDir = "/var/lib/open-webui";
+
+    environment = {
+      OLLAMA_API_BASE_URL = "http://127.0.0.1:11434";
+
+      # Keep telemetry disabled.
+      ANONYMIZED_TELEMETRY = "False";
+      DO_NOT_TRACK = "True";
+      SCARF_NO_ANALYTICS = "True";
+
+      WEBUI_URL = "http://192.168.8.124:3000";
+    };
   };
 
   # ------ Services :: Polkit
