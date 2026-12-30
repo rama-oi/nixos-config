@@ -79,8 +79,9 @@ let
 
   theme = {
     current = themes.catppuccinMocha // {
-      accent20 = "#f5c2e7"; # pink
+      # accent20 = "#f5c2e7"; # pink
       # accent20 = "#89b4fa"; # blue
+      accent20 = "#cba6f7"; # mauve
       # accent20 = "#f38ba8"; # red
       # accent20 = "#a6e3a1"; # green
       # accent20 = "#fab387"; # peach
@@ -125,7 +126,10 @@ let
       alacritty
       foot
       pciutils
-      # rama.appC.tmux
+    ];
+
+    monitorBrightnessMng = with pkgs; [
+      ddcutil
     ];
 
     gparted = with pkgs; [
@@ -139,7 +143,6 @@ let
     ];
 
     commandUtils = with pkgs; [
-      brightnessctl
       udiskie
       wl-clipboard
       grim
@@ -179,8 +182,6 @@ let
       python3
 
       lapce
-      # micro
-      # fresh-editor
       zed-editor
       vscodium
     ];
@@ -245,7 +246,6 @@ let
     containers = with pkgs; [
       docker
       rama.appRust.oxker
-      _86box-with-roms
       dosbox-x
       qemu_kvm
     ];
@@ -385,37 +385,6 @@ let
             iwctl device wlan0 set-property Powered on
             notify-send "Radio" "Wi-Fi enabled"
           fi
-      '';
-
-      batteryMonitor = pkgs.writeShellScriptBin "rama-battery-monitor" ''
-        BATTERY="/sys/class/power_supply/BAT0"
-        THRESHOLD=10
-        STATE_FILE="''${XDG_RUNTIME_DIR}/battery-notified"
-
-        while true; do
-          if [ -r "$BATTERY/capacity" ] && [ -r "$BATTERY/status" ]; then
-            capacity=$(cat "$BATTERY/capacity")
-            status=$(cat "$BATTERY/status")
-
-            if [ "$capacity" -le "$THRESHOLD" ] && [ "$status" = "Discharging" ]; then
-              if [ ! -f "$STATE_FILE" ]; then
-                notify-send \
-                  -u critical \
-                  -i battery-caution \
-                  "Low Battery" \
-                  "Battery is at ''${capacity}%"
-
-                touch "$STATE_FILE"
-              fi
-            else
-              # Reset the notification once the battery is charged
-              # or goes above the threshold.
-              rm -f "$STATE_FILE"
-            fi
-          fi
-
-          sleep 30
-        done
       '';
 
       coquiLaunch = pkgs.writeShellScriptBin "rama-coqui-launch" ''
@@ -1073,7 +1042,7 @@ in
     };
 
     #initrd.luks.devices."luks-26f0579d-79fe-4ff9-96fa-f432718e7385".device =
-     # "/dev/disk/by-uuid/26f0579d-79fe-4ff9-96fa-f432718e7385";
+    # "/dev/disk/by-uuid/26f0579d-79fe-4ff9-96fa-f432718e7385";
   };
 
   # ------ Hardware :: Audio
@@ -1091,6 +1060,12 @@ in
 
   hardware.bluetooth.enable = true;
 
+  # ------ Monitor Manager
+
+  hardware.i2c.enable = true;
+  boot.kernelModules = [ "i2c-dev" ];
+  users.groups.i2c = { };
+
   # ------ Users
 
   users.users.${username} = {
@@ -1103,6 +1078,7 @@ in
       "kvm"
       "docker"
       "libvirtd"
+      "i2c"
     ];
   };
 
@@ -1143,8 +1119,11 @@ in
     };
 
     # ------ Samsung Development
+    # udev.extraRules = ''
+    #   SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", ATTR{idProduct}=="685d", TAG+="uaccess"
+    # '';
     udev.extraRules = ''
-      SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", ATTR{idProduct}=="685d", TAG+="uaccess"
+      SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", GROUP="i2c", MODE="0660"
     '';
 
     postgresql = {
@@ -1202,11 +1181,13 @@ in
     "share/thumbnailers"
   ];
 
-  environment.loginShellInit = ''
-    if [ "$(tty)" = "/dev/tty1" ]; then
-      exec sway
-    fi
-  '';
+  # ------ Prevent staying in TTY
+
+  # environment.loginShellInit = ''
+  #   if [ "$(tty)" = "/dev/tty1" ]; then
+  #     exec sway
+  #   fi
+  # '';
 
   # ------ Environment variables
 
@@ -1222,16 +1203,16 @@ in
 
   virtualisation.docker.enable = true;
 
-  virtualisation.libvirtd = {
-    enable = true;
+  # virtualisation.libvirtd = {
+  #   enable = true;
 
-    qemu = {
-      package = pkgs.qemu_kvm;
-      swtpm.enable = true;
-    };
-  };
+  #   qemu = {
+  #     package = pkgs.qemu_kvm;
+  #     swtpm.enable = true;
+  #   };
+  # };
 
-  programs.virt-manager.enable = true;
+  # programs.virt-manager.enable = true;
 
   # ------ Program :: Sway
 
@@ -1250,7 +1231,16 @@ in
     exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
     exec systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
 
+    # External monitor brightness
+    bindsym $mod+Left exec lua ~/scripts/brightness.lua down
+    bindsym $mod+Right exec lua ~/scripts/brightness.lua up
+
     focus_follows_mouse no
+
+    input type:keyboard {
+        xkb_layout carey
+        xkb_numlock enabled
+    }
 
     # Polkit Authentication Agent
     exec ${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1
@@ -1260,7 +1250,6 @@ in
 
     exec udiskie
     exec waybar --config /etc/waybar/config --style /etc/waybar/style.css
-    exec rama-battery-monitor
     exec bluetoothctl power off
     exec swaybg -c '${theme.current.accent20}'
 
@@ -1274,9 +1263,6 @@ in
     # Window colors
     client.focused ${theme.current.accent10} ${theme.current.bgAlt} ${theme.current.fg} ${theme.current.accent10} ${theme.current.bgAlt}
     client.unfocused ${theme.current.bg} ${theme.current.bg} ${theme.current.muted} ${theme.current.bgAlt} ${theme.current.bg}
-
-    # Display
-    output eDP-1 scale 2
 
     # Cursor
     seat seat0 xcursor_theme Adwaita 18
@@ -1318,9 +1304,6 @@ in
 
     bindsym $mod+Up exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+
     bindsym $mod+Down exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%-
-
-    bindsym $mod+Left exec brightnessctl set 1%-
-    bindsym $mod+Right exec brightnessctl set 1%+
 
     # Volume
     bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
@@ -1366,9 +1349,7 @@ in
       "custom/camera"
       "custom/microphone"
       "sway/language"
-      "backlight"
       "pulseaudio"
-      "battery"
       "temperature"
       "clock"
       "custom/msg"
@@ -1438,30 +1419,11 @@ in
       "on-click" = "foot -e caiman";
     };
 
-    backlight = {
-      interval = 2;
-      format = "bri:{percent}%";
-      tooltip = false;
-    };
-
     pulseaudio = {
       format = "snd:{volume}%";
       "format-muted" = "snd:{volume}%";
       tooltip = false;
       "on-click" = "foot -e wiremix";
-    };
-
-    battery = {
-      interval = 10;
-      format = "bat:{capacity}%";
-      "format-charging" = "bat:{capacity}%";
-      "format-full" = "bat:{capacity}%";
-      tooltip = false;
-
-      states = {
-        warning = 20;
-        critical = 10;
-      };
     };
 
     temperature = {
@@ -1546,23 +1508,17 @@ in
       "min-width" = "70px";
     };
 
-    "#custom-bluetooth.bt-on, #pulseaudio.muted, #battery.critical, #custom-camera.active, #custom-microphone.active" =
-      {
-        "color" = theme.current.bg;
-        "background-color" = theme.current.danger;
-      };
-
-    "#battery.warning" = {
+    "#custom-bluetooth.bt-on, #pulseaudio.muted, #custom-camera.active, #custom-microphone.active" = {
       "color" = theme.current.bg;
-      "background-color" = theme.current.warning;
+      "background-color" = theme.current.danger;
     };
 
-    "#battery.charging, #temperature" = {
+    "#temperature" = {
       "color" = theme.current.bg;
       "background-color" = theme.current.success;
     };
 
-    "#network:hover, #custom-bluetooth:hover, #custom-microphone:hover, #language:hover, #pulseaudio:hover, #battery:hover, #temperature:hover, #clock:hover" =
+    "#network:hover, #custom-bluetooth:hover, #custom-microphone:hover, #language:hover, #pulseaudio:hover, #temperature:hover, #clock:hover" =
       {
         "color" = theme.current.bg;
         "background-color" = theme.current.accent20;
@@ -1590,37 +1546,6 @@ in
     normal = { family = "${theme.font.family}" }
     size = ${theme.font.size}
   '';
-
-  # ------ Services :: Battery Charge Limit
-
-  systemd.services.battery-charge-limit = {
-    description = "Set battery charging limit to 80%";
-
-    wantedBy = [ "multi-user.target" ];
-
-    after = [ "systemd-udev-settle.service" ];
-    wants = [ "systemd-udev-settle.service" ];
-
-    serviceConfig = {
-      Type = "oneshot";
-
-      ExecStart = pkgs.writeShellScript "battery-charge-limit" ''
-        BATTERY="/sys/class/power_supply/BAT0/charge_control_end_threshold"
-
-        for attempt in $(seq 1 30); do
-          if [ -w "$BATTERY" ]; then
-            echo 80 > "$BATTERY"
-            exit 0
-          fi
-
-          sleep 1
-        done
-
-        echo "Battery charge threshold unavailable" >&2
-        exit 1
-      '';
-    };
-  };
 
   # ------ Services :: Iqra
 
